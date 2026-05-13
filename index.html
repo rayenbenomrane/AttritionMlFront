@@ -1,707 +1,1319 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HR Intelligence Platform</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --bg: #0a0c10;
-    --surface: #111318;
-    --surface2: #181c24;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.13);
-    --text: #f0f2f5;
-    --muted: #8b92a0;
-    --accent: #4f8ef7;
-    --accent2: #7c5ef9;
-    --success: #22d3a0;
-    --warning: #f5a623;
-    --danger: #f05270;
-    --purple: #9b72f7;
-    --teal: #22d3a0;
-    --orange: #f97316;
-    --r: 12px;
-    --r-sm: 8px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
-  
-  /* NAV */
-  nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 2rem; height: 58px; gap: 2rem; position: sticky; top: 0; z-index: 100; }
-  .nav-brand { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; flex-shrink: 0; }
-  .nav-tabs { display: flex; gap: 0; flex: 1; }
-  .nav-tab { padding: 0 1.2rem; height: 58px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; border-top: none; border-left: none; border-right: none; background: none; }
-  .nav-tab:hover { color: var(--text); }
-  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); transition: background 0.2s; }
-  .nav-tab.active .nav-dot { background: var(--accent); }
-  .nav-badge { background: var(--accent); color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
-  
-  /* MAIN */
-  main { max-width: 1280px; margin: 0 auto; padding: 2rem; }
-  
-  /* SECTIONS */
-  .section { display: none; }
-  .section.active { display: block; }
-  
-  /* CARDS */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.5rem; }
-  .card-sm { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 1rem 1.25rem; }
-  
-  /* GRID */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-  
-  /* STAT */
-  .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 1.25rem; }
-  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px; }
-  .stat-value { font-size: 28px; font-weight: 600; font-family: 'Syne', sans-serif; }
-  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  
-  /* BUTTONS */
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
-  .btn-primary { background: var(--accent); color: white; }
-  .btn-primary:hover { background: #3a7ef0; }
-  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
-  .btn-outline:hover { background: var(--surface2); }
-  .btn-danger { background: var(--danger); color: white; }
-  .btn-success { background: var(--success); color: #0a2a20; }
-  .btn-sm { padding: 6px 12px; font-size: 13px; }
-  
-  /* UPLOAD ZONE */
-  .upload-zone { border: 2px dashed var(--border2); border-radius: var(--r); padding: 3rem 2rem; text-align: center; transition: all 0.2s; cursor: pointer; }
-  .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: rgba(79,142,247,0.05); }
-  .upload-icon { font-size: 48px; color: var(--muted); margin-bottom: 1rem; }
-  
-  /* FORM */
-  .form-group { margin-bottom: 1rem; }
-  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .form-input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border 0.15s; }
-  .form-input:focus { border-color: var(--accent); }
-  .form-select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; cursor: pointer; }
-  
-  /* HEADING */
-  h1 { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 6px; }
-  h2 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 1rem; }
-  h3 { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; }
-  
-  /* BADGES */
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
-  .badge-high { background: rgba(240,82,112,0.15); color: var(--danger); }
-  .badge-medium { background: rgba(245,166,35,0.15); color: var(--warning); }
-  .badge-low { background: rgba(34,211,160,0.15); color: var(--success); }
-  .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
-  .badge-purple { background: rgba(155,114,247,0.15); color: var(--purple); }
-  
-  /* TABLE */
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
-  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: var(--surface2); }
-  
-  /* PROGRESS BAR */
-  .progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
-  
-  /* TOAST */
-  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r-sm); padding: 12px 20px; font-size: 14px; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 999; max-width: 300px; }
-  #toast.show { transform: translateY(0); opacity: 1; }
-  
-  /* LOADER */
-  .loader { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  
-  /* MODEL CARD */
-  .model-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem; transition: border-color 0.2s; }
-  .model-card.best { border-color: var(--accent); }
-  .model-name { font-weight: 600; font-size: 15px; margin-bottom: 1rem; }
-  .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
-  .metric-row:last-child { border-bottom: none; }
-  .metric-val { font-weight: 600; color: var(--accent); }
-  
-  /* CONFUSION MATRIX */
-  .cm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 240px; }
-  .cm-cell { border-radius: 6px; padding: 16px 8px; text-align: center; }
-  .cm-cell .num { font-size: 22px; font-weight: 700; font-family: 'Syne', sans-serif; }
-  .cm-cell .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  
-  /* CLUSTER */
-  .cluster-card { border-radius: var(--r); padding: 1.25rem; border: 1px solid var(--border); }
-  .cluster-label { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
-  .cluster-stat { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; color: var(--muted); }
-  .cluster-stat span:last-child { color: var(--text); font-weight: 500; }
-  
-  /* PREDICT FORM */
-  .predict-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 1.5rem; }
-  .predict-result { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r); padding: 1.5rem; margin-top: 1rem; }
-  .risk-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin: 10px 0; }
-  .risk-fill { height: 100%; border-radius: 5px; transition: width 1s; }
-  .recs { list-style: none; margin-top: 10px; }
-  .recs li { padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
-  .recs li:last-child { border-bottom: none; }
-  
-  /* CHART CONTAINER */
-  .chart-wrap { position: relative; width: 100%; }
-  
-  /* SCATTER */
-  canvas.scatter-canvas { background: var(--surface2); border-radius: var(--r-sm); }
-  
-  /* SECTION HEADER */
-  .section-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
-  .section-title { }
-  .section-desc { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 500px; }
-  
-  /* DIVIDER */
-  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
-  
-  /* FEATURE BAR */
-  .feat-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; }
-  .feat-name { width: 200px; color: var(--muted); flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .feat-bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
-  .feat-bar { height: 100%; border-radius: 4px; transition: width 0.8s; }
-  .feat-pct { width: 45px; text-align: right; font-weight: 500; font-size: 12px; }
-  
-  /* TABS */
-  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
-  .tab { padding: 10px 18px; cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none; }
-  .tab:hover { color: var(--text); }
-  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-  /* OVERVIEW */
-  .overview-hero { background: linear-gradient(135deg, rgba(79,142,247,0.1), rgba(155,114,247,0.1)); border: 1px solid rgba(79,142,247,0.2); border-radius: var(--r); padding: 2rem; margin-bottom: 2rem; }
-  .dso-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start; }
-  .dso-num { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; flex-shrink: 0; }
-  .dso-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
-  .dso-desc { font-size: 13px; color: var(--muted); }
-</style>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #181c24;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.13);
+      --text: #f0f2f5;
+      --muted: #8b92a0;
+      --accent: #4f8ef7;
+      --accent2: #7c5ef9;
+      --success: #22d3a0;
+      --warning: #f5a623;
+      --danger: #f05270;
+      --purple: #9b72f7;
+      --teal: #22d3a0;
+      --orange: #f97316;
+      --r: 12px;
+      --r-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      height: 58px;
+      gap: 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0;
+      flex: 1;
+    }
+
+    .nav-tab {
+      padding: 0 1.2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      background: none;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.2s;
+    }
+
+    .nav-tab.active .nav-dot {
+      background: var(--accent);
+    }
+
+    .nav-badge {
+      background: var(--accent);
+      color: white;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* MAIN */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem;
+    }
+
+    .card-sm {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 1rem 1.25rem;
+    }
+
+    /* GRID */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    /* STAT */
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 1.25rem;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 600;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: var(--r-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #3a7ef0;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border2);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface2);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #0a2a20;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      border: 2px dashed var(--border2);
+      border-radius: var(--r);
+      padding: 3rem 2rem;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(79, 142, 247, 0.05);
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* FORM */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 8px 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.15s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    .form-select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 8px 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* HEADING */
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-high {
+      background: rgba(240, 82, 112, 0.15);
+      color: var(--danger);
+    }
+
+    .badge-medium {
+      background: rgba(245, 166, 35, 0.15);
+      color: var(--warning);
+    }
+
+    .badge-low {
+      background: rgba(34, 211, 160, 0.15);
+      color: var(--success);
+    }
+
+    .badge-blue {
+      background: rgba(79, 142, 247, 0.15);
+      color: var(--accent);
+    }
+
+    .badge-purple {
+      background: rgba(155, 114, 247, 0.15);
+      color: var(--purple);
+    }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--surface2);
+    }
+
+    /* PROGRESS BAR */
+    .progress {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-sm);
+      padding: 12px 20px;
+      font-size: 14px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 999;
+      max-width: 300px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* LOADER */
+    .loader {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* MODEL CARD */
+    .model-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.25rem;
+      transition: border-color 0.2s;
+    }
+
+    .model-card.best {
+      border-color: var(--accent);
+    }
+
+    .model-name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 1rem;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .metric-row:last-child {
+      border-bottom: none;
+    }
+
+    .metric-val {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* CONFUSION MATRIX */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      max-width: 240px;
+    }
+
+    .cm-cell {
+      border-radius: 6px;
+      padding: 16px 8px;
+      text-align: center;
+    }
+
+    .cm-cell .num {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .cm-cell .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* CLUSTER */
+    .cluster-card {
+      border-radius: var(--r);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .cluster-label {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .cluster-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 3px 0;
+      color: var(--muted);
+    }
+
+    .cluster-stat span:last-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* PREDICT FORM */
+    .predict-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem;
+    }
+
+    .predict-result {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .risk-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .risk-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s;
+    }
+
+    .recs {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .recs li {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .recs li:last-child {
+      border-bottom: none;
+    }
+
+    /* CHART CONTAINER */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    /* SCATTER */
+    canvas.scatter-canvas {
+      background: var(--surface2);
+      border-radius: var(--r-sm);
+    }
+
+    /* SECTION HEADER */
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {}
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+      max-width: 500px;
+    }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    /* FEATURE BAR */
+    .feat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 13px;
+    }
+
+    .feat-name {
+      width: 200px;
+      color: var(--muted);
+      flex-shrink: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feat-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .feat-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s;
+    }
+
+    .feat-pct {
+      width: 45px;
+      text-align: right;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      padding: 10px 18px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* OVERVIEW */
+    .overview-hero {
+      background: linear-gradient(135deg, rgba(79, 142, 247, 0.1), rgba(155, 114, 247, 0.1));
+      border: 1px solid rgba(79, 142, 247, 0.2);
+      border-radius: var(--r);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .dso-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .dso-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .dso-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .dso-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
 </head>
+
 <body>
 
-<nav>
-  <div class="nav-brand">HR Intelligence</div>
-  <div class="nav-tabs">
-    <button class="nav-tab active" onclick="showSection('overview')"><div class="nav-dot"></div> Vue d'ensemble</button>
-    <button class="nav-tab" onclick="showSection('data')"><div class="nav-dot"></div> Données</button>
-    <button class="nav-tab" onclick="showSection('dso1')"><div class="nav-dot"></div> DSO1 — Classification</button>
-    <button class="nav-tab" onclick="showSection('dso2')"><div class="nav-dot"></div> DSO2 — Clustering</button>
-    <button class="nav-tab" onclick="showSection('dso3')"><div class="nav-dot"></div> DSO3 — Recommandation</button>
-    <button class="nav-tab" onclick="showSection('predict')"><div class="nav-dot"></div> <span>Prédiction Live</span> <span class="nav-badge">Demo</span></button>
-  </div>
-</nav>
+  <nav>
+    <div class="nav-brand">HR Intelligence</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showSection('overview')">
+        <div class="nav-dot"></div> Vue d'ensemble
+      </button>
+      <button class="nav-tab" onclick="showSection('data')">
+        <div class="nav-dot"></div> Données
+      </button>
+      <button class="nav-tab" onclick="showSection('dso1')">
+        <div class="nav-dot"></div> DSO1 — Classification
+      </button>
+      <button class="nav-tab" onclick="showSection('dso2')">
+        <div class="nav-dot"></div> DSO2 — Clustering
+      </button>
+      <button class="nav-tab" onclick="showSection('dso3')">
+        <div class="nav-dot"></div> DSO3 — Recommandation
+      </button>
+      <button class="nav-tab" onclick="showSection('predict')">
+        <div class="nav-dot"></div> <span>Prédiction Live</span> <span class="nav-badge">Demo</span>
+      </button>
+    </div>
+  </nav>
 
-<main>
+  <main>
 
-<!-- OVERVIEW -->
-<div id="sec-overview" class="section active">
-  <div class="overview-hero">
-    <h1>HR Intelligence Platform</h1>
-    <p style="color: var(--muted); margin-top: 8px; max-width: 600px;">Plateforme d'analyse RH basée sur le machine learning — Employee Attrition Dataset. Trois objectifs stratégiques couverts : prédiction, segmentation et recommandation.</p>
-    <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-      <div id="ov-status" style="background: rgba(34,211,160,0.1); border: 1px solid rgba(34,211,160,0.2); border-radius: 20px; padding: 6px 16px; font-size: 13px; color: var(--success);">● Backend: vérifié</div>
-      <div id="ov-dataset" style="background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 6px 16px; font-size: 13px; color: var(--muted);">Dataset: non chargé</div>
-    </div>
-  </div>
-  
-  <div class="grid-3" style="gap: 1rem; margin-bottom: 2rem;">
-    <div class="dso-card">
-      <div class="dso-num" style="background: rgba(240,82,112,0.15); color: var(--danger);">1</div>
-      <div>
-        <div class="dso-title">Prédiction d'attrition</div>
-        <div class="dso-desc">Classification binaire — Random Forest, KNN, Logistic Regression, XGBoost + SMOTE pour le rééquilibrage</div>
-        <div style="margin-top: 10px;"><span class="badge badge-blue">DSO1</span> <span class="badge badge-purple">BO1</span></div>
-      </div>
-    </div>
-    <div class="dso-card">
-      <div class="dso-num" style="background: rgba(79,142,247,0.15); color: var(--accent);">2</div>
-      <div>
-        <div class="dso-title">Segmentation employés</div>
-        <div class="dso-desc">KMeans clustering — Risk Score, Engagement Score, Seniority Score. K optimal par Silhouette + Davies-Bouldin</div>
-        <div style="margin-top: 10px;"><span class="badge badge-blue">DSO2</span> <span class="badge badge-purple">BO2</span></div>
-      </div>
-    </div>
-    <div class="dso-card">
-      <div class="dso-num" style="background: rgba(34,211,160,0.15); color: var(--success);">3</div>
-      <div>
-        <div class="dso-title">Système de recommandation RH</div>
-        <div class="dso-desc">Gradient Boosting Regressor — Prédiction de satisfaction + recommandations personnalisées par profil</div>
-        <div style="margin-top: 10px;"><span class="badge badge-blue">DSO3</span> <span class="badge badge-purple">BO3</span></div>
-      </div>
-    </div>
-  </div>
-
-  <h2>Workflow d'utilisation</h2>
-  <div class="card" style="padding: 2rem;">
-    <div style="display: flex; gap: 0; align-items: center; flex-wrap: wrap; gap: 8px;">
-      <div style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
-        <div style="font-size: 20px; margin-bottom: 4px;">📁</div>
-        <div style="font-size: 12px; font-weight: 600;">1. Upload Dataset</div>
-        <div style="font-size: 11px; color: var(--muted);">Onglet Données</div>
-      </div>
-      <div style="color: var(--muted); font-size: 20px;">→</div>
-      <div style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
-        <div style="font-size: 20px; margin-bottom: 4px;">🧠</div>
-        <div style="font-size: 12px; font-weight: 600;">2. Entraîner DSO1</div>
-        <div style="font-size: 11px; color: var(--muted);">Classification</div>
-      </div>
-      <div style="color: var(--muted); font-size: 20px;">→</div>
-      <div style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
-        <div style="font-size: 20px; margin-bottom: 4px;">🔵</div>
-        <div style="font-size: 12px; font-weight: 600;">3. Entraîner DSO2</div>
-        <div style="font-size: 11px; color: var(--muted);">Clustering</div>
-      </div>
-      <div style="color: var(--muted); font-size: 20px;">→</div>
-      <div style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
-        <div style="font-size: 20px; margin-bottom: 4px;">📊</div>
-        <div style="font-size: 12px; font-weight: 600;">4. Entraîner DSO3</div>
-        <div style="font-size: 11px; color: var(--muted);">Régression</div>
-      </div>
-      <div style="color: var(--muted); font-size: 20px;">→</div>
-      <div style="text-align: center; padding: 14px 20px; background: rgba(79,142,247,0.1); border: 1px solid rgba(79,142,247,0.2); border-radius: var(--r-sm); min-width: 120px;">
-        <div style="font-size: 20px; margin-bottom: 4px;">⚡</div>
-        <div style="font-size: 12px; font-weight: 600; color: var(--accent);">5. Prédiction Live</div>
-        <div style="font-size: 11px; color: var(--muted);">Démonstration</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- DATA -->
-<div id="sec-data" class="section">
-  <div class="section-header">
-    <div>
-      <h1>Chargement des données</h1>
-      <p class="section-desc">Importez le dataset Employee Attrition (CSV avec séparateur ; ou ,)</p>
-    </div>
-  </div>
-  
-  <div class="grid-2" style="gap: 1.5rem; align-items: start;">
-    <div class="card">
-      <h2>Dataset</h2>
-      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
-        <div class="upload-icon">📂</div>
-        <div style="font-size: 15px; font-weight: 600; margin-bottom: 6px;">Glissez votre CSV ici</div>
-        <div style="font-size: 13px; color: var(--muted);">ou cliquez pour sélectionner</div>
-        <input type="file" id="file-input" accept=".csv" style="display:none" onchange="handleFileSelect(event)" />
-      </div>
-      <div style="margin-top: 1rem; display: flex; gap: 12px; align-items: center;">
-        <div class="form-group" style="flex: 1; margin: 0;">
-          <label class="form-label">Séparateur</label>
-          <select class="form-select" id="sep-select">
-            <option value=";">Point-virgule (;)</option>
-            <option value=",">Virgule (,)</option>
-            <option value="	">Tabulation</option>
-          </select>
+    <!-- OVERVIEW -->
+    <div id="sec-overview" class="section active">
+      <div class="overview-hero">
+        <h1>HR Intelligence Platform</h1>
+        <p style="color: var(--muted); margin-top: 8px; max-width: 600px;">Plateforme d'analyse RH basée sur le machine
+          learning — Employee Attrition Dataset. Trois objectifs stratégiques couverts : prédiction, segmentation et
+          recommandation.</p>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div id="ov-status"
+            style="background: rgba(34,211,160,0.1); border: 1px solid rgba(34,211,160,0.2); border-radius: 20px; padding: 6px 16px; font-size: 13px; color: var(--success);">
+            ● Backend: vérifié</div>
+          <div id="ov-dataset"
+            style="background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 6px 16px; font-size: 13px; color: var(--muted);">
+            Dataset: non chargé</div>
         </div>
-        <div style="padding-top: 22px;">
-          <button class="btn btn-primary" id="upload-btn" onclick="uploadDataset()" disabled>Charger</button>
+      </div>
+
+      <div class="grid-3" style="gap: 1rem; margin-bottom: 2rem;">
+        <div class="dso-card">
+          <div class="dso-num" style="background: rgba(240,82,112,0.15); color: var(--danger);">1</div>
+          <div>
+            <div class="dso-title">Prédiction d'attrition</div>
+            <div class="dso-desc">Classification binaire — Random Forest, KNN, Logistic Regression, XGBoost + SMOTE pour
+              le rééquilibrage</div>
+            <div style="margin-top: 10px;"><span class="badge badge-blue">DSO1</span> <span
+                class="badge badge-purple">BO1</span></div>
+          </div>
+        </div>
+        <div class="dso-card">
+          <div class="dso-num" style="background: rgba(79,142,247,0.15); color: var(--accent);">2</div>
+          <div>
+            <div class="dso-title">Segmentation employés</div>
+            <div class="dso-desc">KMeans clustering — Risk Score, Engagement Score, Seniority Score. K optimal par
+              Silhouette + Davies-Bouldin</div>
+            <div style="margin-top: 10px;"><span class="badge badge-blue">DSO2</span> <span
+                class="badge badge-purple">BO2</span></div>
+          </div>
+        </div>
+        <div class="dso-card">
+          <div class="dso-num" style="background: rgba(34,211,160,0.15); color: var(--success);">3</div>
+          <div>
+            <div class="dso-title">Système de recommandation RH</div>
+            <div class="dso-desc">Gradient Boosting Regressor — Prédiction de satisfaction + recommandations
+              personnalisées par profil</div>
+            <div style="margin-top: 10px;"><span class="badge badge-blue">DSO3</span> <span
+                class="badge badge-purple">BO3</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Workflow d'utilisation</h2>
+      <div class="card" style="padding: 2rem;">
+        <div style="display: flex; gap: 0; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div
+            style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
+            <div style="font-size: 20px; margin-bottom: 4px;">📁</div>
+            <div style="font-size: 12px; font-weight: 600;">1. Upload Dataset</div>
+            <div style="font-size: 11px; color: var(--muted);">Onglet Données</div>
+          </div>
+          <div style="color: var(--muted); font-size: 20px;">→</div>
+          <div
+            style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
+            <div style="font-size: 20px; margin-bottom: 4px;">🧠</div>
+            <div style="font-size: 12px; font-weight: 600;">2. Entraîner DSO1</div>
+            <div style="font-size: 11px; color: var(--muted);">Classification</div>
+          </div>
+          <div style="color: var(--muted); font-size: 20px;">→</div>
+          <div
+            style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
+            <div style="font-size: 20px; margin-bottom: 4px;">🔵</div>
+            <div style="font-size: 12px; font-weight: 600;">3. Entraîner DSO2</div>
+            <div style="font-size: 11px; color: var(--muted);">Clustering</div>
+          </div>
+          <div style="color: var(--muted); font-size: 20px;">→</div>
+          <div
+            style="text-align: center; padding: 14px 20px; background: var(--surface2); border-radius: var(--r-sm); min-width: 120px;">
+            <div style="font-size: 20px; margin-bottom: 4px;">📊</div>
+            <div style="font-size: 12px; font-weight: 600;">4. Entraîner DSO3</div>
+            <div style="font-size: 11px; color: var(--muted);">Régression</div>
+          </div>
+          <div style="color: var(--muted); font-size: 20px;">→</div>
+          <div
+            style="text-align: center; padding: 14px 20px; background: rgba(79,142,247,0.1); border: 1px solid rgba(79,142,247,0.2); border-radius: var(--r-sm); min-width: 120px;">
+            <div style="font-size: 20px; margin-bottom: 4px;">⚡</div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--accent);">5. Prédiction Live</div>
+            <div style="font-size: 11px; color: var(--muted);">Démonstration</div>
+          </div>
         </div>
       </div>
     </div>
-    
-    <div>
-      <div class="grid-2" style="gap: 1rem; margin-bottom: 1rem;">
-        <div class="stat-card">
-          <div class="stat-label">Lignes</div>
-          <div class="stat-value" id="stat-rows">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Colonnes</div>
-          <div class="stat-value" id="stat-cols">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Taux d'attrition</div>
-          <div class="stat-value" id="stat-atr" style="color: var(--danger);">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Statut</div>
-          <div class="stat-value" id="stat-status" style="font-size: 16px; padding-top: 4px;">En attente</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="card" style="margin-top: 1.5rem; overflow-x: auto; display: none;" id="preview-card">
-    <h2>Aperçu (5 premières lignes)</h2>
-    <div id="preview-table"></div>
-  </div>
-</div>
 
-<!-- DSO1 CLASSIFICATION -->
-<div id="sec-dso1" class="section">
-  <div class="section-header">
-    <div>
-      <h1>DSO1 — Prédiction d'Attrition</h1>
-      <p class="section-desc">Comparaison de 4 modèles de classification avec SMOTE pour gérer le déséquilibre des classes</p>
-    </div>
-    <button class="btn btn-primary" id="train-cls-btn" onclick="trainClassification()">
-      <span id="train-cls-text">Entraîner les modèles</span>
-      <span id="train-cls-loader" style="display:none" class="loader"></span>
-    </button>
-  </div>
-  
-  <div id="cls-placeholder" class="card" style="text-align: center; padding: 3rem; color: var(--muted);">
-    <div style="font-size: 40px; margin-bottom: 1rem;">🤖</div>
-    <div>Chargez d'abord le dataset puis cliquez sur "Entraîner les modèles"</div>
-  </div>
-  
-  <div id="cls-results" style="display:none;">
-    <div class="tabs">
-      <button class="tab active" onclick="showClsTab('benchmark')">Benchmarking</button>
-      <button class="tab" onclick="showClsTab('detail')">Détails modèles</button>
-      <button class="tab" onclick="showClsTab('features')">Feature Importance</button>
-    </div>
-    
-    <!-- BENCHMARK -->
-    <div id="cls-tab-benchmark">
-      <div class="grid-4" style="margin-bottom: 1.5rem;" id="cls-summary-grid"></div>
-      <div class="card">
-        <h2>Comparaison des modèles — Accuracy & ROC-AUC</h2>
-        <div class="chart-wrap" style="height: 300px;"><canvas id="cls-bench-chart" role="img" aria-label="Comparaison accuracy et ROC-AUC des modèles de classification">Graphique de comparaison des modèles</canvas></div>
+    <!-- DATA -->
+    <div id="sec-data" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Chargement des données</h1>
+          <p class="section-desc">Importez le dataset Employee Attrition (CSV avec séparateur ; ou ,)</p>
+        </div>
       </div>
-    </div>
-    
-    <!-- DETAIL -->
-    <div id="cls-tab-detail" style="display:none;">
-      <div class="grid-2" id="cls-model-cards" style="gap: 1rem;"></div>
-    </div>
-    
-    <!-- FEATURES -->
-    <div id="cls-tab-features" style="display:none;">
-      <div class="card">
-        <h2>Importance des variables — Random Forest</h2>
-        <div id="feat-imp-bars" style="margin-top: 1rem;"></div>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- DSO2 CLUSTERING -->
-<div id="sec-dso2" class="section">
-  <div class="section-header">
-    <div>
-      <h1>DSO2 — Segmentation Employés</h1>
-      <p class="section-desc">KMeans clustering sur 3 axes métier : Risk Score, Engagement Score, Seniority Score</p>
-    </div>
-    <button class="btn btn-primary" id="train-clus-btn" onclick="trainClustering()">
-      <span id="train-clus-text">Lancer la segmentation</span>
-      <span id="train-clus-loader" style="display:none" class="loader"></span>
-    </button>
-  </div>
-  
-  <div id="clus-placeholder" class="card" style="text-align: center; padding: 3rem; color: var(--muted);">
-    <div style="font-size: 40px; margin-bottom: 1rem;">🔵</div>
-    <div>Chargez d'abord le dataset puis cliquez sur "Lancer la segmentation"</div>
-  </div>
-  
-  <div id="clus-results" style="display:none;">
-    <div class="grid-4" style="margin-bottom: 1.5rem;" id="clus-summary-grid"></div>
-    
-    <div class="grid-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
-      <div class="card">
-        <h2>Méthode du Coude (Elbow)</h2>
-        <div class="chart-wrap" style="height: 260px;"><canvas id="elbow-chart" role="img" aria-label="Elbow method pour choisir K">Elbow chart</canvas></div>
-      </div>
-      <div class="card">
-        <h2>Silhouette Score par K</h2>
-        <div class="chart-wrap" style="height: 260px;"><canvas id="sil-chart" role="img" aria-label="Silhouette scores">Silhouette chart</canvas></div>
-      </div>
-    </div>
-    
-    <div class="card" style="margin-bottom: 1.5rem;">
-      <h2>Profils des segments</h2>
-      <div id="cluster-profiles-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;"></div>
-    </div>
-    
-    <div class="card">
-      <h2>% Attrition par segment</h2>
-      <div class="chart-wrap" style="height: 280px;"><canvas id="cluster-atr-chart" role="img" aria-label="Taux d'attrition par cluster">Attrition par cluster</canvas></div>
-    </div>
-  </div>
-</div>
-
-<!-- DSO3 REGRESSION -->
-<div id="sec-dso3" class="section">
-  <div class="section-header">
-    <div>
-      <h1>DSO3 — Système de Recommandation RH</h1>
-      <p class="section-desc">Gradient Boosting Regressor pour prédire la satisfaction — base du système de recommandation</p>
-    </div>
-    <button class="btn btn-primary" id="train-reg-btn" onclick="trainRegression()">
-      <span id="train-reg-text">Entraîner le modèle</span>
-      <span id="train-reg-loader" style="display:none" class="loader"></span>
-    </button>
-  </div>
-  
-  <div id="reg-placeholder" class="card" style="text-align: center; padding: 3rem; color: var(--muted);">
-    <div style="font-size: 40px; margin-bottom: 1rem;">📊</div>
-    <div>Chargez d'abord le dataset puis cliquez sur "Entraîner le modèle"</div>
-  </div>
-  
-  <div id="reg-results" style="display:none;">
-    <div class="grid-3" style="margin-bottom: 1.5rem;" id="reg-summary-grid"></div>
-    
-    <div class="grid-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
-      <div class="card">
-        <h2>Prédit vs Réel — Job Satisfaction</h2>
-        <div class="chart-wrap" style="height: 280px;"><canvas id="pred-actual-chart" role="img" aria-label="Prédictions vs valeurs réelles">Scatter chart</canvas></div>
-      </div>
-      <div class="card">
-        <h2>Feature Importance — Gradient Boosting</h2>
-        <div id="reg-feat-bars" style="margin-top: 0.5rem;"></div>
-      </div>
-    </div>
-    
-    <div class="card">
-      <h2>Distribution des résidus</h2>
-      <div class="chart-wrap" style="height: 240px;"><canvas id="residuals-chart" role="img" aria-label="Distribution des résidus">Residuals chart</canvas></div>
-    </div>
-  </div>
-</div>
-
-<!-- PREDICT LIVE -->
-<div id="sec-predict" class="section">
-  <div class="section-header">
-    <div>
-      <h1>Prédiction Live — Démonstration</h1>
-      <p class="section-desc">Entrez les caractéristiques d'un employé pour obtenir une prédiction en temps réel</p>
-    </div>
-  </div>
-  
-  <div class="grid-3" style="gap: 1.5rem; align-items: start;">
-    <div style="grid-column: span 2;">
-      <div class="predict-card">
-        <h2 style="margin-bottom: 1.5rem;">Profil employé</h2>
-        <div class="grid-3" style="gap: 1rem;">
-          <div class="form-group">
-            <label class="form-label">Âge</label>
-            <input type="number" class="form-input" id="p-age" value="35" min="18" max="65" />
+      <div class="grid-2" style="gap: 1.5rem; align-items: start;">
+        <div class="card">
+          <h2>Dataset</h2>
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+            ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+            <div class="upload-icon">📂</div>
+            <div style="font-size: 15px; font-weight: 600; margin-bottom: 6px;">Glissez votre CSV ici</div>
+            <div style="font-size: 13px; color: var(--muted);">ou cliquez pour sélectionner</div>
+            <input type="file" id="file-input" accept=".csv" style="display:none" onchange="handleFileSelect(event)" />
           </div>
-          <div class="form-group">
-            <label class="form-label">Niveau emploi (1-5)</label>
-            <input type="number" class="form-input" id="p-level" value="2" min="1" max="5" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Salaire mensuel (€)</label>
-            <input type="number" class="form-input" id="p-salary" value="5000" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Ancienneté (ans)</label>
-            <input type="number" class="form-input" id="p-tenure" value="5" min="0" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Années même poste</label>
-            <input type="number" class="form-input" id="p-role-years" value="3" min="0" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Ans depuis promotion</label>
-            <input type="number" class="form-input" id="p-promo" value="2" min="0" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Satisfaction travail (1-4)</label>
-            <input type="number" class="form-input" id="p-satis" value="3" min="1" max="4" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Équilibre vie/pro (1-4)</label>
-            <input type="number" class="form-input" id="p-wlb" value="3" min="1" max="4" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Relation manager (1-4)</label>
-            <input type="number" class="form-input" id="p-manager" value="3" min="1" max="4" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Implication travail (1-4)</label>
-            <input type="number" class="form-input" id="p-involve" value="3" min="1" max="4" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Env. de travail (1-4)</label>
-            <input type="number" class="form-input" id="p-env" value="3" min="1" max="4" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Heures sup. (0=Non, 1=Oui)</label>
-            <select class="form-select" id="p-ot">
-              <option value="0">Non</option>
-              <option value="1">Oui</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Distance domicile (km)</label>
-            <input type="number" class="form-input" id="p-dist" value="10" min="0" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Absentéisme (jours/an)</label>
-            <input type="number" class="form-input" id="p-absent" value="5" min="0" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Performance (1-4)</label>
-            <input type="number" class="form-input" id="p-perf" value="3" min="1" max="4" />
+          <div style="margin-top: 1rem; display: flex; gap: 12px; align-items: center;">
+            <div class="form-group" style="flex: 1; margin: 0;">
+              <label class="form-label">Séparateur</label>
+              <select class="form-select" id="sep-select">
+                <option value=";">Point-virgule (;)</option>
+                <option value=",">Virgule (,)</option>
+                <option value="	">Tabulation</option>
+              </select>
+            </div>
+            <div style="padding-top: 22px;">
+              <button class="btn btn-primary" id="upload-btn" onclick="uploadDataset()" disabled>Charger</button>
+            </div>
           </div>
         </div>
-        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
-          <button class="btn btn-primary" onclick="runAllPredictions()">⚡ Analyser l'employé</button>
-          <button class="btn btn-outline" onclick="loadHighRisk()">🔴 Exemple : risque élevé</button>
-          <button class="btn btn-outline" onclick="loadLowRisk()">🟢 Exemple : stable</button>
+
+        <div>
+          <div class="grid-2" style="gap: 1rem; margin-bottom: 1rem;">
+            <div class="stat-card">
+              <div class="stat-label">Lignes</div>
+              <div class="stat-value" id="stat-rows">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Colonnes</div>
+              <div class="stat-value" id="stat-cols">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Taux d'attrition</div>
+              <div class="stat-value" id="stat-atr" style="color: var(--danger);">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Statut</div>
+              <div class="stat-value" id="stat-status" style="font-size: 16px; padding-top: 4px;">En attente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem; overflow-x: auto; display: none;" id="preview-card">
+        <h2>Aperçu (5 premières lignes)</h2>
+        <div id="preview-table"></div>
+      </div>
+    </div>
+
+    <!-- DSO1 CLASSIFICATION -->
+    <div id="sec-dso1" class="section">
+      <div class="section-header">
+        <div>
+          <h1>DSO1 — Prédiction d'Attrition</h1>
+          <p class="section-desc">Comparaison de 4 modèles de classification avec SMOTE pour gérer le déséquilibre des
+            classes</p>
+        </div>
+        <button class="btn btn-primary" id="train-cls-btn" onclick="trainClassification()">
+          <span id="train-cls-text">Entraîner les modèles</span>
+          <span id="train-cls-loader" style="display:none" class="loader"></span>
+        </button>
+      </div>
+
+      <div id="cls-placeholder" class="card" style="text-align: center; padding: 3rem; color: var(--muted);">
+        <div style="font-size: 40px; margin-bottom: 1rem;">🤖</div>
+        <div>Chargez d'abord le dataset puis cliquez sur "Entraîner les modèles"</div>
+      </div>
+
+      <div id="cls-results" style="display:none;">
+        <div class="tabs">
+          <button class="tab active" onclick="showClsTab('benchmark')">Benchmarking</button>
+          <button class="tab" onclick="showClsTab('detail')">Détails modèles</button>
+          <button class="tab" onclick="showClsTab('features')">Feature Importance</button>
+        </div>
+
+        <!-- BENCHMARK -->
+        <div id="cls-tab-benchmark">
+          <div class="grid-4" style="margin-bottom: 1.5rem;" id="cls-summary-grid"></div>
+          <div class="card">
+            <h2>Comparaison des modèles — Accuracy & ROC-AUC</h2>
+            <div class="chart-wrap" style="height: 300px;"><canvas id="cls-bench-chart" role="img"
+                aria-label="Comparaison accuracy et ROC-AUC des modèles de classification">Graphique de comparaison des
+                modèles</canvas></div>
+          </div>
+        </div>
+
+        <!-- DETAIL -->
+        <div id="cls-tab-detail" style="display:none;">
+          <div class="grid-2" id="cls-model-cards" style="gap: 1rem;"></div>
+        </div>
+
+        <!-- FEATURES -->
+        <div id="cls-tab-features" style="display:none;">
+          <div class="card">
+            <h2>Importance des variables — Random Forest</h2>
+            <div id="feat-imp-bars" style="margin-top: 1rem;"></div>
+          </div>
         </div>
       </div>
     </div>
-    
-    <div>
-      <div class="predict-result" id="predict-output" style="min-height: 200px;">
-        <div style="text-align: center; color: var(--muted); padding: 2rem 0;">
-          Remplissez le formulaire et cliquez sur "Analyser l'employé"
+
+    <!-- DSO2 CLUSTERING -->
+    <div id="sec-dso2" class="section">
+      <div class="section-header">
+        <div>
+          <h1>DSO2 — Segmentation Employés</h1>
+          <p class="section-desc">KMeans clustering sur 3 axes métier : Risk Score, Engagement Score, Seniority Score
+          </p>
+        </div>
+        <button class="btn btn-primary" id="train-clus-btn" onclick="trainClustering()">
+          <span id="train-clus-text">Lancer la segmentation</span>
+          <span id="train-clus-loader" style="display:none" class="loader"></span>
+        </button>
+      </div>
+
+      <div id="clus-placeholder" class="card" style="text-align: center; padding: 3rem; color: var(--muted);">
+        <div style="font-size: 40px; margin-bottom: 1rem;">🔵</div>
+        <div>Chargez d'abord le dataset puis cliquez sur "Lancer la segmentation"</div>
+      </div>
+
+      <div id="clus-results" style="display:none;">
+        <div class="grid-4" style="margin-bottom: 1.5rem;" id="clus-summary-grid"></div>
+
+        <div class="grid-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="card">
+            <h2>Méthode du Coude (Elbow)</h2>
+            <div class="chart-wrap" style="height: 260px;"><canvas id="elbow-chart" role="img"
+                aria-label="Elbow method pour choisir K">Elbow chart</canvas></div>
+          </div>
+          <div class="card">
+            <h2>Silhouette Score par K</h2>
+            <div class="chart-wrap" style="height: 260px;"><canvas id="sil-chart" role="img"
+                aria-label="Silhouette scores">Silhouette chart</canvas></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h2>Profils des segments</h2>
+          <div id="cluster-profiles-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>% Attrition par segment</h2>
+          <div class="chart-wrap" style="height: 280px;"><canvas id="cluster-atr-chart" role="img"
+              aria-label="Taux d'attrition par cluster">Attrition par cluster</canvas></div>
         </div>
       </div>
     </div>
-  </div>
-</div>
 
-</main>
+    <!-- DSO3 REGRESSION -->
+    <div id="sec-dso3" class="section">
+      <div class="section-header">
+        <div>
+          <h1>DSO3 — Système de Recommandation RH</h1>
+          <p class="section-desc">Gradient Boosting Regressor pour prédire la satisfaction — base du système de
+            recommandation</p>
+        </div>
+        <button class="btn btn-primary" id="train-reg-btn" onclick="trainRegression()">
+          <span id="train-reg-text">Entraîner le modèle</span>
+          <span id="train-reg-loader" style="display:none" class="loader"></span>
+        </button>
+      </div>
 
-<div id="toast"></div>
+      <div id="reg-placeholder" class="card" style="text-align: center; padding: 3rem; color: var(--muted);">
+        <div style="font-size: 40px; margin-bottom: 1rem;">📊</div>
+        <div>Chargez d'abord le dataset puis cliquez sur "Entraîner le modèle"</div>
+      </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<script>
-const API = 'http://localhost:5000';
-let selectedFile = null;
-let clsData = null, clusData = null, regData = null;
-let clsChartInst = null, elbowChartInst = null, silChartInst = null, clusAtrChartInst = null;
-let predActualChartInst = null, residualsChartInst = null;
+      <div id="reg-results" style="display:none;">
+        <div class="grid-3" style="margin-bottom: 1.5rem;" id="reg-summary-grid"></div>
 
-// Check backend health
-fetch(API + '/health').then(r => r.json()).then(d => {
-  document.getElementById('ov-status').textContent = '● Backend: connecté' + (d.xgboost ? ' (XGBoost ✓)' : '');
-  document.getElementById('ov-status').style.color = 'var(--success)';
-}).catch(() => {
-  document.getElementById('ov-status').textContent = '● Backend: non disponible';
-  document.getElementById('ov-status').style.color = 'var(--danger)';
-  document.getElementById('ov-status').style.background = 'rgba(240,82,112,0.1)';
-  document.getElementById('ov-status').style.borderColor = 'rgba(240,82,112,0.2)';
-});
+        <div class="grid-2" style="gap: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="card">
+            <h2>Prédit vs Réel — Job Satisfaction</h2>
+            <div class="chart-wrap" style="height: 280px;"><canvas id="pred-actual-chart" role="img"
+                aria-label="Prédictions vs valeurs réelles">Scatter chart</canvas></div>
+          </div>
+          <div class="card">
+            <h2>Feature Importance — Gradient Boosting</h2>
+            <div id="reg-feat-bars" style="margin-top: 0.5rem;"></div>
+          </div>
+        </div>
 
-function showSection(id) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('sec-' + id).classList.add('active');
-  event.currentTarget.classList.add('active');
-}
+        <div class="card">
+          <h2>Distribution des résidus</h2>
+          <div class="chart-wrap" style="height: 240px;"><canvas id="residuals-chart" role="img"
+              aria-label="Distribution des résidus">Residuals chart</canvas></div>
+        </div>
+      </div>
+    </div>
 
-function toast(msg, type='info') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.style.borderLeftColor = type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--accent)';
-  t.style.borderLeft = '3px solid';
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3500);
-}
+    <!-- PREDICT LIVE -->
+    <div id="sec-predict" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Prédiction Live — Démonstration</h1>
+          <p class="section-desc">Entrez les caractéristiques d'un employé pour obtenir une prédiction en temps réel</p>
+        </div>
+      </div>
 
-// FILE UPLOAD
-function handleDragOver(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('dragover'); }
-function handleDragLeave(e) { document.getElementById('upload-zone').classList.remove('dragover'); }
-function handleDrop(e) {
-  e.preventDefault();
-  document.getElementById('upload-zone').classList.remove('dragover');
-  const file = e.dataTransfer.files[0];
-  if (file) { selectedFile = file; document.getElementById('upload-btn').disabled = false; document.getElementById('upload-zone').style.borderColor = 'var(--success)'; toast('Fichier sélectionné: ' + file.name, 'success'); }
-}
-function handleFileSelect(e) {
-  selectedFile = e.target.files[0];
-  if (selectedFile) { document.getElementById('upload-btn').disabled = false; document.getElementById('upload-zone').style.borderColor = 'var(--success)'; toast('Fichier: ' + selectedFile.name, 'success'); }
-}
+      <div class="grid-3" style="gap: 1.5rem; align-items: start;">
+        <div style="grid-column: span 2;">
+          <div class="predict-card">
+            <h2 style="margin-bottom: 1.5rem;">Profil employé</h2>
+            <div class="grid-3" style="gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Âge</label>
+                <input type="number" class="form-input" id="p-age" value="35" min="18" max="65" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Niveau emploi (1-5)</label>
+                <input type="number" class="form-input" id="p-level" value="2" min="1" max="5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Salaire mensuel (€)</label>
+                <input type="number" class="form-input" id="p-salary" value="5000" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ancienneté (ans)</label>
+                <input type="number" class="form-input" id="p-tenure" value="5" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Années même poste</label>
+                <input type="number" class="form-input" id="p-role-years" value="3" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ans depuis promotion</label>
+                <input type="number" class="form-input" id="p-promo" value="2" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Satisfaction travail (1-4)</label>
+                <input type="number" class="form-input" id="p-satis" value="3" min="1" max="4" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Équilibre vie/pro (1-4)</label>
+                <input type="number" class="form-input" id="p-wlb" value="3" min="1" max="4" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Relation manager (1-4)</label>
+                <input type="number" class="form-input" id="p-manager" value="3" min="1" max="4" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Implication travail (1-4)</label>
+                <input type="number" class="form-input" id="p-involve" value="3" min="1" max="4" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Env. de travail (1-4)</label>
+                <input type="number" class="form-input" id="p-env" value="3" min="1" max="4" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Heures sup. (0=Non, 1=Oui)</label>
+                <select class="form-select" id="p-ot">
+                  <option value="0">Non</option>
+                  <option value="1">Oui</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Distance domicile (km)</label>
+                <input type="number" class="form-input" id="p-dist" value="10" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Absentéisme (jours/an)</label>
+                <input type="number" class="form-input" id="p-absent" value="5" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Performance (1-4)</label>
+                <input type="number" class="form-input" id="p-perf" value="3" min="1" max="4" />
+              </div>
+            </div>
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+              <button class="btn btn-primary" onclick="runAllPredictions()">⚡ Analyser l'employé</button>
+              <button class="btn btn-outline" onclick="loadHighRisk()">🔴 Exemple : risque élevé</button>
+              <button class="btn btn-outline" onclick="loadLowRisk()">🟢 Exemple : stable</button>
+            </div>
+          </div>
+        </div>
 
-async function uploadDataset() {
-  if (!selectedFile) return;
-  const fd = new FormData();
-  fd.append('file', selectedFile);
-  fd.append('sep', document.getElementById('sep-select').value);
-  const btn = document.getElementById('upload-btn');
-  btn.disabled = true; btn.textContent = 'Chargement…';
-  try {
-    const res = await fetch(API + '/upload', { method: 'POST', body: fd });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error);
-    document.getElementById('stat-rows').textContent = d.rows.toLocaleString();
-    document.getElementById('stat-cols').textContent = d.cols;
-    document.getElementById('stat-atr').textContent = d.attrition_rate ? d.attrition_rate + '%' : '—';
-    document.getElementById('stat-status').textContent = '✅ Prêt';
-    document.getElementById('stat-status').style.fontSize = '14px';
-    document.getElementById('ov-dataset').textContent = 'Dataset: ' + d.rows.toLocaleString() + ' lignes';
-    document.getElementById('ov-dataset').style.color = 'var(--success)';
-    // Preview
-    if (d.preview && d.preview.length) {
-      const cols = Object.keys(d.preview[0]);
-      let html = '<div style="overflow-x: auto"><table><thead><tr>' + cols.slice(0,10).map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
-      d.preview.forEach(row => { html += '<tr>' + cols.slice(0,10).map(c => '<td>' + (row[c] ?? '') + '</td>').join('') + '</tr>'; });
-      html += '</tbody></table></div>';
-      document.getElementById('preview-table').innerHTML = html;
-      document.getElementById('preview-card').style.display = 'block';
+        <div>
+          <div class="predict-result" id="predict-output" style="min-height: 200px;">
+            <div style="text-align: center; color: var(--muted); padding: 2rem 0;">
+              Remplissez le formulaire et cliquez sur "Analyser l'employé"
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    const API = 'https://attritionml.onrender.com';
+    let selectedFile = null;
+    let clsData = null, clusData = null, regData = null;
+    let clsChartInst = null, elbowChartInst = null, silChartInst = null, clusAtrChartInst = null;
+    let predActualChartInst = null, residualsChartInst = null;
+
+    // Check backend health
+    fetch(API + '/health').then(r => r.json()).then(d => {
+      document.getElementById('ov-status').textContent = '● Backend: connecté' + (d.xgboost ? ' (XGBoost ✓)' : '');
+      document.getElementById('ov-status').style.color = 'var(--success)';
+    }).catch(() => {
+      document.getElementById('ov-status').textContent = '● Backend: non disponible';
+      document.getElementById('ov-status').style.color = 'var(--danger)';
+      document.getElementById('ov-status').style.background = 'rgba(240,82,112,0.1)';
+      document.getElementById('ov-status').style.borderColor = 'rgba(240,82,112,0.2)';
+    });
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('sec-' + id).classList.add('active');
+      event.currentTarget.classList.add('active');
     }
-    toast('Dataset chargé avec succès!', 'success');
-  } catch(e) { toast('Erreur: ' + e.message, 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'Charger'; }
-}
 
-// DSO1 CLASSIFICATION
-async function trainClassification() {
-  const btn = document.getElementById('train-cls-btn');
-  document.getElementById('train-cls-text').textContent = 'Entraînement…';
-  document.getElementById('train-cls-loader').style.display = 'inline-block';
-  btn.disabled = true;
-  try {
-    const res = await fetch(API + '/train/classification', { method: 'POST' });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error);
-    clsData = d.results;
-    renderClassificationResults(clsData);
-    toast('Modèles entraînés!', 'success');
-  } catch(e) { toast('Erreur: ' + e.message, 'error'); }
-  finally { document.getElementById('train-cls-text').textContent = 'Ré-entraîner'; document.getElementById('train-cls-loader').style.display = 'none'; btn.disabled = false; }
-}
+    function toast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.borderLeftColor = type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--accent)';
+      t.style.borderLeft = '3px solid';
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3500);
+    }
 
-function renderClassificationResults(results) {
-  document.getElementById('cls-placeholder').style.display = 'none';
-  document.getElementById('cls-results').style.display = 'block';
-  
-  const models = Object.keys(results);
-  const colors = { 'Logistic Regression': '#4f8ef7', 'Random Forest': '#22d3a0', 'KNN': '#f97316', 'XGBoost': '#9b72f7' };
-  
-  // Summary grid
-  let bestModel = models[0], bestAcc = 0;
-  models.forEach(m => { if (results[m].accuracy > bestAcc) { bestAcc = results[m].accuracy; bestModel = m; } });
-  
-  const summaryGrid = document.getElementById('cls-summary-grid');
-  summaryGrid.innerHTML = models.map(m => `
+    // FILE UPLOAD
+    function handleDragOver(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('dragover'); }
+    function handleDragLeave(e) { document.getElementById('upload-zone').classList.remove('dragover'); }
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('upload-zone').classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) { selectedFile = file; document.getElementById('upload-btn').disabled = false; document.getElementById('upload-zone').style.borderColor = 'var(--success)'; toast('Fichier sélectionné: ' + file.name, 'success'); }
+    }
+    function handleFileSelect(e) {
+      selectedFile = e.target.files[0];
+      if (selectedFile) { document.getElementById('upload-btn').disabled = false; document.getElementById('upload-zone').style.borderColor = 'var(--success)'; toast('Fichier: ' + selectedFile.name, 'success'); }
+    }
+
+    async function uploadDataset() {
+      if (!selectedFile) return;
+      const fd = new FormData();
+      fd.append('file', selectedFile);
+      fd.append('sep', document.getElementById('sep-select').value);
+      const btn = document.getElementById('upload-btn');
+      btn.disabled = true; btn.textContent = 'Chargement…';
+      try {
+        const res = await fetch(API + '/upload', { method: 'POST', body: fd });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error);
+        document.getElementById('stat-rows').textContent = d.rows.toLocaleString();
+        document.getElementById('stat-cols').textContent = d.cols;
+        document.getElementById('stat-atr').textContent = d.attrition_rate ? d.attrition_rate + '%' : '—';
+        document.getElementById('stat-status').textContent = '✅ Prêt';
+        document.getElementById('stat-status').style.fontSize = '14px';
+        document.getElementById('ov-dataset').textContent = 'Dataset: ' + d.rows.toLocaleString() + ' lignes';
+        document.getElementById('ov-dataset').style.color = 'var(--success)';
+        // Preview
+        if (d.preview && d.preview.length) {
+          const cols = Object.keys(d.preview[0]);
+          let html = '<div style="overflow-x: auto"><table><thead><tr>' + cols.slice(0, 10).map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
+          d.preview.forEach(row => { html += '<tr>' + cols.slice(0, 10).map(c => '<td>' + (row[c] ?? '') + '</td>').join('') + '</tr>'; });
+          html += '</tbody></table></div>';
+          document.getElementById('preview-table').innerHTML = html;
+          document.getElementById('preview-card').style.display = 'block';
+        }
+        toast('Dataset chargé avec succès!', 'success');
+      } catch (e) { toast('Erreur: ' + e.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Charger'; }
+    }
+
+    // DSO1 CLASSIFICATION
+    async function trainClassification() {
+      const btn = document.getElementById('train-cls-btn');
+      document.getElementById('train-cls-text').textContent = 'Entraînement…';
+      document.getElementById('train-cls-loader').style.display = 'inline-block';
+      btn.disabled = true;
+      try {
+        const res = await fetch(API + '/train/classification', { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error);
+        clsData = d.results;
+        renderClassificationResults(clsData);
+        toast('Modèles entraînés!', 'success');
+      } catch (e) { toast('Erreur: ' + e.message, 'error'); }
+      finally { document.getElementById('train-cls-text').textContent = 'Ré-entraîner'; document.getElementById('train-cls-loader').style.display = 'none'; btn.disabled = false; }
+    }
+
+    function renderClassificationResults(results) {
+      document.getElementById('cls-placeholder').style.display = 'none';
+      document.getElementById('cls-results').style.display = 'block';
+
+      const models = Object.keys(results);
+      const colors = { 'Logistic Regression': '#4f8ef7', 'Random Forest': '#22d3a0', 'KNN': '#f97316', 'XGBoost': '#9b72f7' };
+
+      // Summary grid
+      let bestModel = models[0], bestAcc = 0;
+      models.forEach(m => { if (results[m].accuracy > bestAcc) { bestAcc = results[m].accuracy; bestModel = m; } });
+
+      const summaryGrid = document.getElementById('cls-summary-grid');
+      summaryGrid.innerHTML = models.map(m => `
     <div class="stat-card" style="${m === bestModel ? 'border-color: var(--accent);' : ''}">
       <div class="stat-label">${m}</div>
       <div class="stat-value" style="color: ${colors[m]}; font-size: 22px;">${results[m].accuracy}%</div>
       <div class="stat-sub">AUC: ${results[m].roc_auc}% ${m === bestModel ? '🏆' : ''}</div>
     </div>`).join('');
-  
-  // Benchmark chart
-  if (clsChartInst) clsChartInst.destroy();
-  clsChartInst = new Chart(document.getElementById('cls-bench-chart'), {
-    type: 'bar',
-    data: {
-      labels: models,
-      datasets: [
-        { label: 'Accuracy (%)', data: models.map(m => results[m].accuracy), backgroundColor: models.map(m => colors[m] + '99'), borderColor: models.map(m => colors[m]), borderWidth: 1.5, borderRadius: 6 },
-        { label: 'ROC-AUC (%)', data: models.map(m => results[m].roc_auc), backgroundColor: models.map(m => colors[m] + '44'), borderColor: models.map(m => colors[m]), borderWidth: 1.5, borderDash: [5,5], borderRadius: 6, type: 'line', tension: 0.3 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: '#8b92a0', font: { size: 12 } } } }, scales: { y: { min: 50, max: 100, ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
-  });
-  
-  // Model cards
-  const modelCards = document.getElementById('cls-model-cards');
-  modelCards.innerHTML = models.map(m => {
-    const r = results[m];
-    const rep = r.report;
-    const cm = r.confusion_matrix;
-    return `<div class="model-card ${m === bestModel ? 'best' : ''}">
+
+      // Benchmark chart
+      if (clsChartInst) clsChartInst.destroy();
+      clsChartInst = new Chart(document.getElementById('cls-bench-chart'), {
+        type: 'bar',
+        data: {
+          labels: models,
+          datasets: [
+            { label: 'Accuracy (%)', data: models.map(m => results[m].accuracy), backgroundColor: models.map(m => colors[m] + '99'), borderColor: models.map(m => colors[m]), borderWidth: 1.5, borderRadius: 6 },
+            { label: 'ROC-AUC (%)', data: models.map(m => results[m].roc_auc), backgroundColor: models.map(m => colors[m] + '44'), borderColor: models.map(m => colors[m]), borderWidth: 1.5, borderDash: [5, 5], borderRadius: 6, type: 'line', tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: '#8b92a0', font: { size: 12 } } } }, scales: { y: { min: 50, max: 100, ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
+      });
+
+      // Model cards
+      const modelCards = document.getElementById('cls-model-cards');
+      modelCards.innerHTML = models.map(m => {
+        const r = results[m];
+        const rep = r.report;
+        const cm = r.confusion_matrix;
+        return `<div class="model-card ${m === bestModel ? 'best' : ''}">
       <div class="model-name" style="color: ${colors[m]}">${m} ${m === bestModel ? '🏆' : ''}</div>
       <div class="metric-row"><span>Accuracy</span><span class="metric-val">${r.accuracy}%</span></div>
       <div class="metric-row"><span>ROC-AUC</span><span class="metric-val">${r.roc_auc}%</span></div>
@@ -716,80 +1328,80 @@ function renderClassificationResults(results) {
         <div class="cm-cell" style="background: rgba(34,211,160,0.15)"><div class="num" style="color: var(--success)">${cm[1][1]}</div><div class="lbl">TP</div></div>
       </div></div>` : ''}
     </div>`;
-  }).join('');
-  
-  // Feature importance
-  const rfResult = results['Random Forest'];
-  if (rfResult && rfResult.feature_importance) {
-    const features = rfResult.feature_importance;
-    const maxImp = features[0].importance;
-    const bars = document.getElementById('feat-imp-bars');
-    bars.innerHTML = features.map((f, i) => `
+      }).join('');
+
+      // Feature importance
+      const rfResult = results['Random Forest'];
+      if (rfResult && rfResult.feature_importance) {
+        const features = rfResult.feature_importance;
+        const maxImp = features[0].importance;
+        const bars = document.getElementById('feat-imp-bars');
+        bars.innerHTML = features.map((f, i) => `
       <div class="feat-row">
         <div class="feat-name" title="${f.feature}">${f.feature}</div>
-        <div class="feat-bar-wrap"><div class="feat-bar" style="width: ${(f.importance/maxImp*100).toFixed(1)}%; background: linear-gradient(90deg, #22d3a0, #4f8ef7)"></div></div>
-        <div class="feat-pct" style="color: var(--muted)">${(f.importance*100).toFixed(2)}%</div>
+        <div class="feat-bar-wrap"><div class="feat-bar" style="width: ${(f.importance / maxImp * 100).toFixed(1)}%; background: linear-gradient(90deg, #22d3a0, #4f8ef7)"></div></div>
+        <div class="feat-pct" style="color: var(--muted)">${(f.importance * 100).toFixed(2)}%</div>
       </div>`).join('');
-  }
-}
+      }
+    }
 
-function showClsTab(tab) {
-  document.querySelectorAll('#cls-results .tab').forEach(t => t.classList.remove('active'));
-  event.currentTarget.classList.add('active');
-  document.getElementById('cls-tab-benchmark').style.display = tab === 'benchmark' ? 'block' : 'none';
-  document.getElementById('cls-tab-detail').style.display = tab === 'detail' ? 'block' : 'none';
-  document.getElementById('cls-tab-features').style.display = tab === 'features' ? 'block' : 'none';
-}
+    function showClsTab(tab) {
+      document.querySelectorAll('#cls-results .tab').forEach(t => t.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById('cls-tab-benchmark').style.display = tab === 'benchmark' ? 'block' : 'none';
+      document.getElementById('cls-tab-detail').style.display = tab === 'detail' ? 'block' : 'none';
+      document.getElementById('cls-tab-features').style.display = tab === 'features' ? 'block' : 'none';
+    }
 
-// DSO2 CLUSTERING
-async function trainClustering() {
-  const btn = document.getElementById('train-clus-btn');
-  document.getElementById('train-clus-text').textContent = 'Segmentation…';
-  document.getElementById('train-clus-loader').style.display = 'inline-block';
-  btn.disabled = true;
-  try {
-    const res = await fetch(API + '/train/clustering', { method: 'POST' });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error);
-    clusData = d.results;
-    renderClusteringResults(clusData);
-    toast('Segmentation terminée!', 'success');
-  } catch(e) { toast('Erreur: ' + e.message, 'error'); }
-  finally { document.getElementById('train-clus-text').textContent = 'Ré-analyser'; document.getElementById('train-clus-loader').style.display = 'none'; btn.disabled = false; }
-}
+    // DSO2 CLUSTERING
+    async function trainClustering() {
+      const btn = document.getElementById('train-clus-btn');
+      document.getElementById('train-clus-text').textContent = 'Segmentation…';
+      document.getElementById('train-clus-loader').style.display = 'inline-block';
+      btn.disabled = true;
+      try {
+        const res = await fetch(API + '/train/clustering', { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error);
+        clusData = d.results;
+        renderClusteringResults(clusData);
+        toast('Segmentation terminée!', 'success');
+      } catch (e) { toast('Erreur: ' + e.message, 'error'); }
+      finally { document.getElementById('train-clus-text').textContent = 'Ré-analyser'; document.getElementById('train-clus-loader').style.display = 'none'; btn.disabled = false; }
+    }
 
-function renderClusteringResults(results) {
-  document.getElementById('clus-placeholder').style.display = 'none';
-  document.getElementById('clus-results').style.display = 'block';
-  
-  // Summary
-  const sg = document.getElementById('clus-summary-grid');
-  sg.innerHTML = `
+    function renderClusteringResults(results) {
+      document.getElementById('clus-placeholder').style.display = 'none';
+      document.getElementById('clus-results').style.display = 'block';
+
+      // Summary
+      const sg = document.getElementById('clus-summary-grid');
+      sg.innerHTML = `
     <div class="stat-card"><div class="stat-label">K optimal</div><div class="stat-value" style="color: var(--accent)">${results.optimal_k}</div><div class="stat-sub">Segments identifiés</div></div>
     <div class="stat-card"><div class="stat-label">Silhouette Score</div><div class="stat-value">${results.metrics.silhouette}</div><div class="stat-sub">↑ meilleur</div></div>
     <div class="stat-card"><div class="stat-label">Davies-Bouldin</div><div class="stat-value">${results.metrics.davies_bouldin}</div><div class="stat-sub">↓ meilleur</div></div>
     <div class="stat-card"><div class="stat-label">Calinski-Harabasz</div><div class="stat-value" style="font-size: 20px;">${results.metrics.calinski_harabasz}</div><div class="stat-sub">↑ meilleur</div></div>`;
-  
-  // Elbow chart
-  if (elbowChartInst) elbowChartInst.destroy();
-  elbowChartInst = new Chart(document.getElementById('elbow-chart'), {
-    type: 'line',
-    data: { labels: results.elbow_data.map(d => 'K=' + d.k), datasets: [{ label: 'Inertie', data: results.elbow_data.map(d => d.inertia), borderColor: '#4f8ef7', backgroundColor: 'rgba(79,142,247,0.1)', tension: 0.3, fill: true, borderWidth: 2, pointRadius: 5, pointBackgroundColor: '#4f8ef7' }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
-  });
-  
-  // Silhouette chart
-  if (silChartInst) silChartInst.destroy();
-  const optIdx = results.silhouette_data.findIndex(d => d.k === results.optimal_k);
-  silChartInst = new Chart(document.getElementById('sil-chart'), {
-    type: 'line',
-    data: { labels: results.silhouette_data.map(d => 'K=' + d.k), datasets: [{ label: 'Silhouette', data: results.silhouette_data.map(d => d.score), borderColor: '#22d3a0', backgroundColor: 'rgba(34,211,160,0.1)', tension: 0.3, fill: true, borderWidth: 2, pointRadius: results.silhouette_data.map((d,i) => i === optIdx ? 10 : 5), pointBackgroundColor: results.silhouette_data.map((d,i) => i === optIdx ? '#f5a623' : '#22d3a0') }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
-  });
-  
-  // Cluster profiles
-  const grid = document.getElementById('cluster-profiles-grid');
-  grid.innerHTML = results.cluster_profiles.map(c => `
+
+      // Elbow chart
+      if (elbowChartInst) elbowChartInst.destroy();
+      elbowChartInst = new Chart(document.getElementById('elbow-chart'), {
+        type: 'line',
+        data: { labels: results.elbow_data.map(d => 'K=' + d.k), datasets: [{ label: 'Inertie', data: results.elbow_data.map(d => d.inertia), borderColor: '#4f8ef7', backgroundColor: 'rgba(79,142,247,0.1)', tension: 0.3, fill: true, borderWidth: 2, pointRadius: 5, pointBackgroundColor: '#4f8ef7' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
+      });
+
+      // Silhouette chart
+      if (silChartInst) silChartInst.destroy();
+      const optIdx = results.silhouette_data.findIndex(d => d.k === results.optimal_k);
+      silChartInst = new Chart(document.getElementById('sil-chart'), {
+        type: 'line',
+        data: { labels: results.silhouette_data.map(d => 'K=' + d.k), datasets: [{ label: 'Silhouette', data: results.silhouette_data.map(d => d.score), borderColor: '#22d3a0', backgroundColor: 'rgba(34,211,160,0.1)', tension: 0.3, fill: true, borderWidth: 2, pointRadius: results.silhouette_data.map((d, i) => i === optIdx ? 10 : 5), pointBackgroundColor: results.silhouette_data.map((d, i) => i === optIdx ? '#f5a623' : '#22d3a0') }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
+      });
+
+      // Cluster profiles
+      const grid = document.getElementById('cluster-profiles-grid');
+      grid.innerHTML = results.cluster_profiles.map(c => `
     <div class="cluster-card" style="border-color: ${c.color}22; background: ${c.color}0a;">
       <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
         <div style="width: 10px; height: 10px; border-radius: 50%; background: ${c.color};"></div>
@@ -803,126 +1415,128 @@ function renderClusteringResults(results) {
       <div class="cluster-stat"><span>Risk Score</span><span style="color: ${c.risk_score > 3 ? 'var(--danger)' : 'var(--success)'}">${c.risk_score}</span></div>
       <div class="cluster-stat"><span>Engagement</span><span style="color: var(--accent)">${c.engagement_score}</span></div>
     </div>`).join('');
-  
-  // Attrition by cluster chart
-  if (clusAtrChartInst) clusAtrChartInst.destroy();
-  const clusterColors = ['#ef4444','#3b82f6','#22c55e','#eab308','#8b5cf6','#f97316'];
-  clusAtrChartInst = new Chart(document.getElementById('cluster-atr-chart'), {
-    type: 'bar',
-    data: {
-      labels: results.cluster_profiles.map(c => 'C' + c.cluster + ': ' + c.label),
-      datasets: [{ label: '% Attrition', data: results.cluster_profiles.map(c => c.attrition_pct), backgroundColor: results.cluster_profiles.map((c,i) => clusterColors[i % clusterColors.length] + 'bb'), borderColor: results.cluster_profiles.map((c,i) => clusterColors[i % clusterColors.length]), borderWidth: 1.5, borderRadius: 6 }]
-    },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b92a0', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
-  });
-}
 
-// DSO3 REGRESSION
-async function trainRegression() {
-  const btn = document.getElementById('train-reg-btn');
-  document.getElementById('train-reg-text').textContent = 'Entraînement…';
-  document.getElementById('train-reg-loader').style.display = 'inline-block';
-  btn.disabled = true;
-  try {
-    const res = await fetch(API + '/train/regression', { method: 'POST' });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error);
-    regData = d.results;
-    renderRegressionResults(regData);
-    toast('Modèle de régression entraîné!', 'success');
-  } catch(e) { toast('Erreur: ' + e.message, 'error'); }
-  finally { document.getElementById('train-reg-text').textContent = 'Ré-entraîner'; document.getElementById('train-reg-loader').style.display = 'none'; btn.disabled = false; }
-}
+      // Attrition by cluster chart
+      if (clusAtrChartInst) clusAtrChartInst.destroy();
+      const clusterColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#8b5cf6', '#f97316'];
+      clusAtrChartInst = new Chart(document.getElementById('cluster-atr-chart'), {
+        type: 'bar',
+        data: {
+          labels: results.cluster_profiles.map(c => 'C' + c.cluster + ': ' + c.label),
+          datasets: [{ label: '% Attrition', data: results.cluster_profiles.map(c => c.attrition_pct), backgroundColor: results.cluster_profiles.map((c, i) => clusterColors[i % clusterColors.length] + 'bb'), borderColor: results.cluster_profiles.map((c, i) => clusterColors[i % clusterColors.length]), borderWidth: 1.5, borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#8b92a0', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#8b92a0' }, grid: { display: false } } } }
+      });
+    }
 
-function renderRegressionResults(results) {
-  document.getElementById('reg-placeholder').style.display = 'none';
-  document.getElementById('reg-results').style.display = 'block';
-  
-  const gb = results['Gradient Boosting'];
-  
-  // Summary
-  document.getElementById('reg-summary-grid').innerHTML = `
+    // DSO3 REGRESSION
+    async function trainRegression() {
+      const btn = document.getElementById('train-reg-btn');
+      document.getElementById('train-reg-text').textContent = 'Entraînement…';
+      document.getElementById('train-reg-loader').style.display = 'inline-block';
+      btn.disabled = true;
+      try {
+        const res = await fetch(API + '/train/regression', { method: 'POST' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error);
+        regData = d.results;
+        renderRegressionResults(regData);
+        toast('Modèle de régression entraîné!', 'success');
+      } catch (e) { toast('Erreur: ' + e.message, 'error'); }
+      finally { document.getElementById('train-reg-text').textContent = 'Ré-entraîner'; document.getElementById('train-reg-loader').style.display = 'none'; btn.disabled = false; }
+    }
+
+    function renderRegressionResults(results) {
+      document.getElementById('reg-placeholder').style.display = 'none';
+      document.getElementById('reg-results').style.display = 'block';
+
+      const gb = results['Gradient Boosting'];
+
+      // Summary
+      document.getElementById('reg-summary-grid').innerHTML = `
     <div class="stat-card"><div class="stat-label">R² Score</div><div class="stat-value" style="color: var(--success)">${(gb.r2 * 100).toFixed(1)}%</div><div class="stat-sub">Variance expliquée</div></div>
     <div class="stat-card"><div class="stat-label">RMSE</div><div class="stat-value">${gb.rmse}</div><div class="stat-sub">Root Mean Squared Error</div></div>
     <div class="stat-card"><div class="stat-label">MAE</div><div class="stat-value">${gb.mae}</div><div class="stat-sub">Mean Absolute Error</div></div>`;
-  
-  // Pred vs actual scatter
-  if (predActualChartInst) predActualChartInst.destroy();
-  predActualChartInst = new Chart(document.getElementById('pred-actual-chart'), {
-    type: 'scatter',
-    data: { datasets: [
-      { label: 'Prédictions', data: results.pred_vs_actual.map(p => ({ x: p.actual, y: p.predicted })), backgroundColor: 'rgba(79,142,247,0.5)', pointRadius: 4 },
-      { label: 'Ligne parfaite', data: [{x:1,y:1},{x:4,y:4}], type:'line', borderColor:'rgba(240,82,112,0.6)', borderWidth:2, pointRadius:0, borderDash:[5,5] }
-    ]},
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b92a0' } } }, scales: { x: { title: { display: true, text: 'Valeur réelle', color: '#8b92a0' }, ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' }, min: 0.5, max: 4.5 }, y: { title: { display: true, text: 'Valeur prédite', color: '#8b92a0' }, ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' }, min: 0.5, max: 4.5 } } }
-  });
-  
-  // Feature importance
-  if (gb.feature_importance) {
-    const features = gb.feature_importance;
-    const maxImp = Math.max(...features.map(f => f.importance));
-    document.getElementById('reg-feat-bars').innerHTML = features.map(f => `
+
+      // Pred vs actual scatter
+      if (predActualChartInst) predActualChartInst.destroy();
+      predActualChartInst = new Chart(document.getElementById('pred-actual-chart'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: 'Prédictions', data: results.pred_vs_actual.map(p => ({ x: p.actual, y: p.predicted })), backgroundColor: 'rgba(79,142,247,0.5)', pointRadius: 4 },
+            { label: 'Ligne parfaite', data: [{ x: 1, y: 1 }, { x: 4, y: 4 }], type: 'line', borderColor: 'rgba(240,82,112,0.6)', borderWidth: 2, pointRadius: 0, borderDash: [5, 5] }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b92a0' } } }, scales: { x: { title: { display: true, text: 'Valeur réelle', color: '#8b92a0' }, ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' }, min: 0.5, max: 4.5 }, y: { title: { display: true, text: 'Valeur prédite', color: '#8b92a0' }, ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' }, min: 0.5, max: 4.5 } } }
+      });
+
+      // Feature importance
+      if (gb.feature_importance) {
+        const features = gb.feature_importance;
+        const maxImp = Math.max(...features.map(f => f.importance));
+        document.getElementById('reg-feat-bars').innerHTML = features.map(f => `
       <div class="feat-row">
         <div class="feat-name" title="${f.feature}">${f.feature}</div>
-        <div class="feat-bar-wrap"><div class="feat-bar" style="width: ${(f.importance/maxImp*100).toFixed(1)}%; background: linear-gradient(90deg, #9b72f7, #22d3a0)"></div></div>
-        <div class="feat-pct" style="color: var(--muted)">${(f.importance*100).toFixed(2)}%</div>
+        <div class="feat-bar-wrap"><div class="feat-bar" style="width: ${(f.importance / maxImp * 100).toFixed(1)}%; background: linear-gradient(90deg, #9b72f7, #22d3a0)"></div></div>
+        <div class="feat-pct" style="color: var(--muted)">${(f.importance * 100).toFixed(2)}%</div>
       </div>`).join('');
-  }
-  
-  // Residuals histogram
-  if (residualsChartInst) residualsChartInst.destroy();
-  const residuals = results.residuals;
-  const bins = 20;
-  const minR = Math.min(...residuals), maxR = Math.max(...residuals);
-  const binSize = (maxR - minR) / bins;
-  const counts = new Array(bins).fill(0);
-  residuals.forEach(r => { const i = Math.min(bins-1, Math.floor((r - minR) / binSize)); counts[i]++; });
-  const labels = counts.map((_, i) => (minR + i * binSize).toFixed(1));
-  residualsChartInst = new Chart(document.getElementById('residuals-chart'), {
-    type: 'bar',
-    data: { labels, datasets: [{ label: 'Fréquence', data: counts, backgroundColor: 'rgba(155,114,247,0.6)', borderColor: '#9b72f7', borderWidth: 1, borderRadius: 4 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#8b92a0', maxRotation: 45 }, grid: { display: false } }, y: { ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } } } }
-  });
-}
+      }
 
-// LIVE PREDICTION
-function getFormData() {
-  return {
-    Age: +document.getElementById('p-age').value,
-    Job_Level: +document.getElementById('p-level').value,
-    Monthly_Income: +document.getElementById('p-salary').value,
-    Years_at_Company: +document.getElementById('p-tenure').value,
-    Years_in_Current_Role: +document.getElementById('p-role-years').value,
-    Years_Since_Last_Promotion: +document.getElementById('p-promo').value,
-    Job_Satisfaction: +document.getElementById('p-satis').value,
-    Work_Life_Balance: +document.getElementById('p-wlb').value,
-    Relationship_with_Manager: +document.getElementById('p-manager').value,
-    Job_Involvement: +document.getElementById('p-involve').value,
-    Work_Environment_Satisfaction: +document.getElementById('p-env').value,
-    Overtime_Yes: +document.getElementById('p-ot').value,
-    Distance_From_Home: +document.getElementById('p-dist').value,
-    Absenteeism: +document.getElementById('p-absent').value,
-    Performance_Rating: +document.getElementById('p-perf').value,
-  };
-}
+      // Residuals histogram
+      if (residualsChartInst) residualsChartInst.destroy();
+      const residuals = results.residuals;
+      const bins = 20;
+      const minR = Math.min(...residuals), maxR = Math.max(...residuals);
+      const binSize = (maxR - minR) / bins;
+      const counts = new Array(bins).fill(0);
+      residuals.forEach(r => { const i = Math.min(bins - 1, Math.floor((r - minR) / binSize)); counts[i]++; });
+      const labels = counts.map((_, i) => (minR + i * binSize).toFixed(1));
+      residualsChartInst = new Chart(document.getElementById('residuals-chart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Fréquence', data: counts, backgroundColor: 'rgba(155,114,247,0.6)', borderColor: '#9b72f7', borderWidth: 1, borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#8b92a0', maxRotation: 45 }, grid: { display: false } }, y: { ticks: { color: '#8b92a0' }, grid: { color: 'rgba(255,255,255,0.05)' } } } }
+      });
+    }
 
-async function runAllPredictions() {
-  const data = getFormData();
-  const output = document.getElementById('predict-output');
-  output.innerHTML = '<div style="text-align:center; padding: 2rem;"><div class="loader" style="width:30px;height:30px;border-width:3px;"></div><div style="margin-top:12px; color: var(--muted)">Analyse en cours…</div></div>';
-  
-  try {
-    const [atrRes, satRes, segRes] = await Promise.all([
-      fetch(API + '/predict/attrition', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) }).then(r => r.json()),
-      fetch(API + '/predict/satisfaction', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) }).then(r => r.json()),
-      fetch(API + '/segment/employee', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) }).then(r => r.json())
-    ]);
-    
-    const riskColor = atrRes.risk_level === 'HIGH' ? 'var(--danger)' : atrRes.risk_level === 'MEDIUM' ? 'var(--warning)' : 'var(--success)';
-    const fillColor = atrRes.probability > 60 ? '#f05270' : atrRes.probability > 35 ? '#f5a623' : '#22d3a0';
-    const satColor = satRes.predicted_satisfaction >= 3 ? 'var(--success)' : satRes.predicted_satisfaction >= 2 ? 'var(--warning)' : 'var(--danger)';
-    
-    output.innerHTML = `
+    // LIVE PREDICTION
+    function getFormData() {
+      return {
+        Age: +document.getElementById('p-age').value,
+        Job_Level: +document.getElementById('p-level').value,
+        Monthly_Income: +document.getElementById('p-salary').value,
+        Years_at_Company: +document.getElementById('p-tenure').value,
+        Years_in_Current_Role: +document.getElementById('p-role-years').value,
+        Years_Since_Last_Promotion: +document.getElementById('p-promo').value,
+        Job_Satisfaction: +document.getElementById('p-satis').value,
+        Work_Life_Balance: +document.getElementById('p-wlb').value,
+        Relationship_with_Manager: +document.getElementById('p-manager').value,
+        Job_Involvement: +document.getElementById('p-involve').value,
+        Work_Environment_Satisfaction: +document.getElementById('p-env').value,
+        Overtime_Yes: +document.getElementById('p-ot').value,
+        Distance_From_Home: +document.getElementById('p-dist').value,
+        Absenteeism: +document.getElementById('p-absent').value,
+        Performance_Rating: +document.getElementById('p-perf').value,
+      };
+    }
+
+    async function runAllPredictions() {
+      const data = getFormData();
+      const output = document.getElementById('predict-output');
+      output.innerHTML = '<div style="text-align:center; padding: 2rem;"><div class="loader" style="width:30px;height:30px;border-width:3px;"></div><div style="margin-top:12px; color: var(--muted)">Analyse en cours…</div></div>';
+
+      try {
+        const [atrRes, satRes, segRes] = await Promise.all([
+          fetch(API + '/predict/attrition', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json()),
+          fetch(API + '/predict/satisfaction', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json()),
+          fetch(API + '/segment/employee', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json())
+        ]);
+
+        const riskColor = atrRes.risk_level === 'HIGH' ? 'var(--danger)' : atrRes.risk_level === 'MEDIUM' ? 'var(--warning)' : 'var(--success)';
+        const fillColor = atrRes.probability > 60 ? '#f05270' : atrRes.probability > 35 ? '#f5a623' : '#22d3a0';
+        const satColor = satRes.predicted_satisfaction >= 3 ? 'var(--success)' : satRes.predicted_satisfaction >= 2 ? 'var(--warning)' : 'var(--danger)';
+
+        output.innerHTML = `
       <div style="margin-bottom: 1.5rem;">
         <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 8px;">DSO1 — Risque d'attrition</div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -941,7 +1555,7 @@ async function runAllPredictions() {
           <div style="font-size: 28px; font-weight: 700; font-family: 'Syne', sans-serif; color: ${satColor}">${satRes.predicted_satisfaction}<span style="font-size: 16px; color: var(--muted)">/4</span></div>
           <span class="badge" style="background: ${satColor}22; color: ${satColor}">${satRes.satisfaction_label}</span>
         </div>
-        <div style="margin-top: 8px; height: 6px; background: var(--border); border-radius: 3px;"><div style="height: 6px; border-radius: 3px; background: ${satColor}; width: ${((satRes.predicted_satisfaction-1)/3*100).toFixed(1)}%; transition: width 1s;"></div></div>
+        <div style="margin-top: 8px; height: 6px; background: var(--border); border-radius: 3px;"><div style="height: 6px; border-radius: 3px; background: ${satColor}; width: ${((satRes.predicted_satisfaction - 1) / 3 * 100).toFixed(1)}%; transition: width 1s;"></div></div>
       </div>
       
       <hr class="divider">
@@ -961,51 +1575,52 @@ async function runAllPredictions() {
       <div>
         <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 8px;">Recommandations RH</div>
         <ul class="recs">
-          ${[...new Set([...(atrRes.recommendations||[]), ...(satRes.recommendations||[])])].map(r => `<li>${r}</li>`).join('')}
+          ${[...new Set([...(atrRes.recommendations || []), ...(satRes.recommendations || [])])].map(r => `<li>${r}</li>`).join('')}
         </ul>
       </div>`;
-  } catch(e) {
-    output.innerHTML = `<div style="color: var(--danger); padding: 1rem;">Erreur: ${e.message}. Assurez-vous que les modèles sont entraînés.</div>`;
-  }
-}
+      } catch (e) {
+        output.innerHTML = `<div style="color: var(--danger); padding: 1rem;">Erreur: ${e.message}. Assurez-vous que les modèles sont entraînés.</div>`;
+      }
+    }
 
-function loadHighRisk() {
-  document.getElementById('p-age').value = 28;
-  document.getElementById('p-level').value = 1;
-  document.getElementById('p-salary').value = 2800;
-  document.getElementById('p-tenure').value = 1;
-  document.getElementById('p-role-years').value = 1;
-  document.getElementById('p-promo').value = 7;
-  document.getElementById('p-satis').value = 1;
-  document.getElementById('p-wlb').value = 1;
-  document.getElementById('p-manager').value = 1;
-  document.getElementById('p-involve').value = 2;
-  document.getElementById('p-env').value = 1;
-  document.getElementById('p-ot').value = 1;
-  document.getElementById('p-dist').value = 28;
-  document.getElementById('p-absent').value = 20;
-  document.getElementById('p-perf').value = 2;
-  toast('Exemple profil à risque élevé chargé', 'info');
-}
+    function loadHighRisk() {
+      document.getElementById('p-age').value = 28;
+      document.getElementById('p-level').value = 1;
+      document.getElementById('p-salary').value = 2800;
+      document.getElementById('p-tenure').value = 1;
+      document.getElementById('p-role-years').value = 1;
+      document.getElementById('p-promo').value = 7;
+      document.getElementById('p-satis').value = 1;
+      document.getElementById('p-wlb').value = 1;
+      document.getElementById('p-manager').value = 1;
+      document.getElementById('p-involve').value = 2;
+      document.getElementById('p-env').value = 1;
+      document.getElementById('p-ot').value = 1;
+      document.getElementById('p-dist').value = 28;
+      document.getElementById('p-absent').value = 20;
+      document.getElementById('p-perf').value = 2;
+      toast('Exemple profil à risque élevé chargé', 'info');
+    }
 
-function loadLowRisk() {
-  document.getElementById('p-age').value = 42;
-  document.getElementById('p-level').value = 4;
-  document.getElementById('p-salary').value = 9500;
-  document.getElementById('p-tenure').value = 15;
-  document.getElementById('p-role-years').value = 7;
-  document.getElementById('p-promo').value = 1;
-  document.getElementById('p-satis').value = 4;
-  document.getElementById('p-wlb').value = 4;
-  document.getElementById('p-manager').value = 4;
-  document.getElementById('p-involve').value = 4;
-  document.getElementById('p-env').value = 4;
-  document.getElementById('p-ot').value = 0;
-  document.getElementById('p-dist').value = 3;
-  document.getElementById('p-absent').value = 2;
-  document.getElementById('p-perf').value = 4;
-  toast('Exemple profil stable chargé', 'info');
-}
-</script>
+    function loadLowRisk() {
+      document.getElementById('p-age').value = 42;
+      document.getElementById('p-level').value = 4;
+      document.getElementById('p-salary').value = 9500;
+      document.getElementById('p-tenure').value = 15;
+      document.getElementById('p-role-years').value = 7;
+      document.getElementById('p-promo').value = 1;
+      document.getElementById('p-satis').value = 4;
+      document.getElementById('p-wlb').value = 4;
+      document.getElementById('p-manager').value = 4;
+      document.getElementById('p-involve').value = 4;
+      document.getElementById('p-env').value = 4;
+      document.getElementById('p-ot').value = 0;
+      document.getElementById('p-dist').value = 3;
+      document.getElementById('p-absent').value = 2;
+      document.getElementById('p-perf').value = 4;
+      toast('Exemple profil stable chargé', 'info');
+    }
+  </script>
 </body>
+
 </html>
